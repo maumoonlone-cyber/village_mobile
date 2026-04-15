@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Zyen Village</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --forest: #12201a;
+  --dark:   #0e1a0f;
+  --parch:  #f4efe4;
+  --stone:  #9a8a76;
+  --gold:   #c8922a;
+  --gold-l: #e8b45a;
+  --green:  #3a6b4a;
+  --serif:  'Cormorant Garamond', Georgia, serif;
+  --sans:   'Inter', system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--dark);
+  color: var(--parch);
+  font-family: var(--sans);
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+}
+
+/* ═══ CONTAINER ═══ */
+#deck {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ═══ SLIDES ═══ */
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--forest);
+  display: none;
+  flex-direction: column;
+  padding: 52px 24px 72px;
+}
+.slide.active { display: flex; }
+.slide-cover { padding: 0; }
+.slide-dark { background: var(--dark); }
+.slide-light { background: #1e2e20; }
+
+/* ═══ NAV ═══ */
+#nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: 52px;
+  background: rgba(12,24,14,0.95);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  z-index: 100;
+  border-top: 1px solid rgba(255,255,255,0.07);
+}
+.nav-btn {
+  width: 40px; height: 40px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 50%;
+  color: var(--parch);
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.nav-btn:active { background: rgba(200,146,42,0.25); }
+.nav-btn:disabled { opacity: 0.25; }
+#ctr {
+  font-size: 0.72rem;
+  font-family: var(--sans);
+  letter-spacing: 0.08em;
+  color: rgba(244,239,228,0.5);
+}
+#progress {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: rgba(255,255,255,0.06);
+  z-index: 100;
+}
+#progress-bar {
+  height: 100%;
+  background: var(--gold);
+  transition: width 0.25s ease;
+  width: 0%;
+}
+
+/* ═══ SEC TAG ═══ */
+.sec-tag {
+  font-family: var(--sans);
+  font-size: 0.6rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+  margin-bottom: 10px;
+  border-left: 2px solid var(--gold);
+  padding-left: 10px;
+}
+
+/* ═══ TYPOGRAPHY ═══ */
+.eye {
+  font-size: 0.72rem;
+  color: rgba(244,239,228,0.5);
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+.title {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: 2rem;
+  line-height: 1.18;
+  color: var(--parch);
+  margin-bottom: 16px;
+}
+.title em {
+  font-style: italic;
+  color: var(--gold-l);
+}
+.body {
+  font-size: 0.88rem;
+  line-height: 1.75;
+  color: rgba(244,239,228,0.75);
+  overflow-y: auto;
+  flex: 1;
+  -webkit-overflow-scrolling: touch;
+}
+.body p { margin-bottom: 10px; }
+
+/* ═══ COVER ═══ */
+.slide-cover .cover-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.slide-cover .cover-bg img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  opacity: 0.45;
+}
+.cover-inner {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 32px 28px 80px;
+  background: linear-gradient(to top, rgba(8,18,10,0.9) 30%, transparent 80%);
+}
+.cover-eyebrow {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+.cover-title {
+  font-family: var(--serif);
+  font-size: 3.8rem;
+  font-weight: 300;
+  line-height: 1.05;
+  color: var(--parch);
+  margin-bottom: 14px;
+}
+.cover-sub {
+  font-size: 0.85rem;
+  color: rgba(244,239,228,0.65);
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+.cover-line {
+  width: 40px;
+  height: 1px;
+  background: var(--gold);
+  margin-bottom: 14px;
+}
+.cover-meta {
+  font-size: 0.7rem;
+  color: rgba(244,239,228,0.4);
+  letter-spacing: 0.06em;
+}
+
+/* ═══ PREMISE ═══ */
+.premise-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  padding: 16px 0;
+  position: relative;
+  z-index: 1;
+}
+.premise-q {
+  font-family: var(--serif);
+  font-size: 1.8rem;
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.3;
+  color: var(--parch);
+  margin-bottom: 24px;
+}
+.premise-p {
+  font-size: 0.88rem;
+  line-height: 1.8;
+  color: rgba(244,239,228,0.7);
+}
+
+/* ═══ FULL IMAGE ═══ */
+.full-img {
+  position: absolute;
+  inset: 0;
+  background: #0a160b;
+  overflow: hidden;
+}
+.full-img img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.img-caption {
+  position: absolute;
+  bottom: 60px;
+  left: 0; right: 0;
+  padding: 8px 18px;
+  font-size: 0.65rem;
+  color: rgba(244,239,228,0.7);
+  background: linear-gradient(to top, rgba(8,16,10,0.85) 0%, transparent 100%);
+  padding-top: 20px;
+}
+
+/* ═══ ECO STRIP ═══ */
+.eco {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 0;
+  margin: 12px 0 14px;
+  border-top: 1px solid rgba(200,146,42,0.2);
+  border-bottom: 1px solid rgba(200,146,42,0.2);
+  padding: 8px 0;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.eco::-webkit-scrollbar { display: none; }
+.eco-cell {
+  flex: 0 0 auto;
+  padding: 4px 16px 4px 0;
+  margin-right: 16px;
+  border-right: 1px solid rgba(255,255,255,0.08);
+}
+.eco-cell:last-child { border-right: none; }
+.eco-label {
+  font-size: 0.55rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--stone);
+  margin-bottom: 2px;
+  white-space: nowrap;
+}
+.eco-val {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: var(--parch);
+  white-space: nowrap;
+}
+.eco-unit {
+  font-size: 0.65rem;
+  color: var(--stone);
+  font-family: var(--sans);
+}
+.eco-note {
+  font-size: 0.58rem;
+  color: rgba(244,239,228,0.4);
+  white-space: nowrap;
+}
+
+/* ═══ REFERENCES ═══ */
+.ref-list {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ref-item {
+  border-left: 2px solid rgba(200,146,42,0.3);
+  padding-left: 12px;
+}
+.ref-name {
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--parch);
+  margin-bottom: 2px;
+}
+.ref-loc {
+  font-size: 0.65rem;
+  color: var(--stone);
+  margin-bottom: 4px;
+}
+.ref-note {
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: rgba(244,239,228,0.65);
+  margin-bottom: 4px;
+}
+.ref-link {
+  font-size: 0.65rem;
+  color: var(--gold);
+  text-decoration: none;
+}
+
+/* ═══ LAND TABLE ═══ */
+.land-table {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+.lt-row {
+  display: grid;
+  grid-template-columns: 1fr 80px 54px;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+}
+.lt-label { color: rgba(244,239,228,0.75); line-height: 1.3; }
+.lt-bar { height: 6px; background: rgba(255,255,255,0.07); border-radius: 3px; overflow: hidden; }
+.lt-fill { height: 100%; border-radius: 3px; }
+.lt-val { font-size: 0.7rem; color: var(--stone); text-align: right; white-space: nowrap; }
+
+/* ═══ HERB GRID ═══ */
+.herb-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  flex: 1;
+  overflow-y: auto;
+}
+.herb-cat {
+  background: rgba(255,255,255,0.04);
+  border-radius: 8px;
+  padding: 12px;
+}
+.herb-cat-title {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.herb-items {
+  font-size: 0.75rem;
+  line-height: 1.75;
+  color: rgba(244,239,228,0.7);
+}
+
+/* ═══ BIG NUMBERS ═══ */
+.big-nums {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+.big-num-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  border-left: 2px solid rgba(200,146,42,0.35);
+  padding-left: 14px;
+}
+.big-n {
+  font-family: var(--serif);
+  font-size: 1.8rem;
+  font-weight: 300;
+  color: var(--gold-l);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.big-d {
+  font-size: 0.8rem;
+  color: rgba(244,239,228,0.6);
+  line-height: 1.4;
+}
+
+/* ═══ PHASES ═══ */
+.phase-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.phase-item {
+  background: rgba(255,255,255,0.04);
+  border-radius: 8px;
+  padding: 14px;
+}
+.phase-num {
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--gold);
+  margin-bottom: 3px;
+}
+.phase-title {
+  font-family: var(--serif);
+  font-size: 1rem;
+  color: var(--parch);
+  margin-bottom: 6px;
+}
+.phase-body {
+  font-size: 0.78rem;
+  line-height: 1.65;
+  color: rgba(244,239,228,0.65);
+}
+.team-block {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid rgba(200,146,42,0.2);
+  border-radius: 8px;
+}
+.team-title {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+.team-items {
+  font-size: 0.8rem;
+  color: rgba(244,239,228,0.65);
+  line-height: 1.7;
+}
+
+/* ═══ SCROLLBAR HIDE ═══ */
+.ref-list::-webkit-scrollbar,
+.land-table::-webkit-scrollbar,
+.herb-grid::-webkit-scrollbar,
+.body::-webkit-scrollbar,
+.phase-list::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+<div id="progress"><div id="progress-bar"></div></div>
+<div id="deck">
+<div class="slide slide-cover">
+  <div class="cover-bg"><img src="images/01_kashmir_valley.jpg" alt=""></div>
+  <div class="cover-inner">
+    <div class="cover-eyebrow">Zyen Materials Collective</div>
+    <h1 class="cover-title">Zyen<br>Village</h1>
+    <div class="cover-sub">A designed ecological neighbourhood · Kashmir Valley</div>
+    <div class="cover-line"></div>
+    <div class="cover-meta">40 kanals · 23 homes · 40-room hotel · productive land</div>
+  </div>
+</div>
+
+
+<div class="slide slide-light">
+  <div class="sec-tag">References</div>
+  <div class="eye">Six projects at the right scale</div>
+  <h2 class="title">Models that <em>already work.</em></h2>
+  <div class="ref-list">
+    <div class="ref-item">
+      <div class="ref-name">CGH Earth — Spice Village</div>
+      <div class="ref-loc">Thekkady, Kerala · Est. 1997</div>
+      <div class="ref-note">Tribal village-form cottages, biogas plant, organic farm. Gold standard in community-integrated eco-hospitality in India.</div>
+      <a href="https://cghearth.com/spice-village" class="ref-link">cghearth.com/spice-village ↗</a>
+    </div>
+    <div class="ref-item">
+      <div class="ref-name">The Himalayan Village</div>
+      <div class="ref-loc">Parvati Valley, Himachal Pradesh</div>
+      <div class="ref-note">Kathkuni-style — dry-stacked stone, timber, no cement. Closest in scale, climate, and character to Zyen Village.</div>
+      <a href="https://www.uniqhotels.com/himalayan-village/" class="ref-link">uniqhotels.com ↗</a>
+    </div>
+    <div class="ref-item">
+      <div class="ref-name">MDO — Floating Cloud Township Villa</div>
+      <div class="ref-loc">Zhejiang, China · 2022</div>
+      <div class="ref-note">Traditional rammed earth village houses converted to eco-guesthouses. Hotel images in this presentation are from this project.</div>
+      <a href="https://www.dezeen.com/2022/01/25/mdo-floating-cloud-township-villa-guesthouses-zhejiang-china/" class="ref-link">dezeen.com ↗</a>
+    </div>
+    <div class="ref-item">
+      <div class="ref-name">Spiti Ecosphere</div>
+      <div class="ref-loc">Kaza, Himachal Pradesh · Est. 2002</div>
+      <div class="ref-note">Community tourism at 3,600m. Tourism revenue funds healthcare, solar, conservation. Closest Himalayan analog to the Zyen model.</div>
+      <a href="https://spitiecosphere.com" class="ref-link">spitiecosphere.com ↗</a>
+    </div>
+    <div class="ref-item">
+      <div class="ref-name">BedZED</div>
+      <div class="ref-loc">London, UK · 2002</div>
+      <div class="ref-note">100 homes on 21 kanals. Zero carbon, shared amenities, productive gardens. The correct scale for a Kashmir land holding.</div>
+      <a href="https://www.zedfactory.com/bedzed" class="ref-link">zedfactory.com/bedzed ↗</a>
+    </div>
+    <div class="ref-item">
+      <div class="ref-name">Evolve Back — Kabini</div>
+      <div class="ref-loc">Karnataka · Est. 1998</div>
+      <div class="ref-note">Tribal village cluster design, local craft employment. 24 rooms. What a thoughtfully embedded eco-resort looks like at premium Indian pricing.</div>
+      <a href="https://www.evolveback.com/kabini" class="ref-link">evolveback.com/kabini ↗</a>
+    </div>
+  </div>
+</div>
+
+<div class="slide slide-dark">
+  <div class="sec-tag">01 The Land</div>
+  <div class="eye">40 kanals · a designed ecological neighbourhood</div>
+  <h2 class="title">How the land<br><em>is divided.</em></h2>
+  <div class="land-table">
+    <div class="lt-row"><div class="lt-label">Residential · 23 plots</div><div class="lt-bar"><div class="lt-fill" style="width:57.5%;background:#4a7c59;"></div></div><div class="lt-val">23 kanals</div></div>
+    <div class="lt-row"><div class="lt-label">Hotel · 3 floors</div><div class="lt-bar"><div class="lt-fill" style="width:7.5%;background:#e8b45a;"></div></div><div class="lt-val">3 kanals</div></div>
+    <div class="lt-row"><div class="lt-label">Community orchard</div><div class="lt-bar"><div class="lt-fill" style="width:11.25%;background:#6a9c6a;"></div></div><div class="lt-val">4.5 kanals</div></div>
+    <div class="lt-row"><div class="lt-label">Animal husbandry</div><div class="lt-bar"><div class="lt-fill" style="width:7.5%;background:#8b7355;"></div></div><div class="lt-val">3 kanals</div></div>
+    <div class="lt-row"><div class="lt-label">Kitchen garden + polytunnel</div><div class="lt-bar"><div class="lt-fill" style="width:3.75%;background:#5a8a5a;"></div></div><div class="lt-val">1.5 kanals</div></div>
+    <div class="lt-row"><div class="lt-label">Community hub + apiary</div><div class="lt-bar"><div class="lt-fill" style="width:2.5%;background:#7a9a7a;"></div></div><div class="lt-val">1 kanal</div></div>
+    <div class="lt-row"><div class="lt-label">Natural pool</div><div class="lt-bar"><div class="lt-fill" style="width:1.25%;background:#3a7a8a;"></div></div><div class="lt-val">0.5 kanal</div></div>
+    <div class="lt-row"><div class="lt-label">Nursery + seed bank</div><div class="lt-bar"><div class="lt-fill" style="width:1.25%;background:#5a8a5a;"></div></div><div class="lt-val">0.5 kanal</div></div>
+    <div class="lt-row"><div class="lt-label">Zyen office + R&D</div><div class="lt-bar"><div class="lt-fill" style="width:2.5%;background:#9a8a6a;"></div></div><div class="lt-val">1 kanal</div></div>
+    <div class="lt-row"><div class="lt-label">Paths, swales, water infra</div><div class="lt-bar"><div class="lt-fill" style="width:3.75%;background:#7a8a7a;"></div></div><div class="lt-val">1.5 kanals</div></div>
+  </div>
+</div>
+
+
+<div class="slide slide-dark">
+  <div class="sec-tag">02 Water</div>
+  <div class="eye">The water sequence · rain to soil to pool to garden</div>
+  <h2 class="title">Water that <em>works.</em></h2>
+  <div class="body">
+    <p>Every millimetre of rain is captured and used. Swales cut across the contours to slow water and recharge the soil. Greywater from homes passes through reed beds before entering the shared pool. The pool is biological — no chlorine, no chemicals.</p>
+    <ul style="margin-top:12px;padding-left:18px;line-height:1.9;opacity:0.8;font-size:0.92rem;">
+      <li>Swales on contour — passive water harvesting</li>
+      <li>Reed bed greywater treatment</li>
+      <li>Shared natural swimming pond</li>
+      <li>Rainwater tanks per household</li>
+      <li>Overflow to orchard irrigation</li>
+    </ul>
+  </div>
+</div>
+
+<div class="slide" style="padding:0;"><div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:2px;background:#0a160b;"><div style="flex:1;position:relative;overflow:hidden;"><img src="images/02_swim_pond.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"><div style="position:absolute;bottom:0;left:0;right:0;padding:5px 12px 10px;font-size:0.6rem;color:rgba(244,239,228,0.8);background:linear-gradient(to top,rgba(8,16,10,0.7),transparent);line-height:1.4;">Natural swim pond · dock and reed plantings</div></div><div style="flex:1;position:relative;overflow:hidden;"><img src="images/03_natural_pool.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"><div style="position:absolute;bottom:0;left:0;right:0;padding:5px 12px 10px;font-size:0.6rem;color:rgba(244,239,228,0.8);background:linear-gradient(to top,rgba(8,16,10,0.7),transparent);line-height:1.4;">The natural pool · Biological. No chlorine.</div></div></div></div>
+
+
+<div class="slide slide-dark">
+  <div class="sec-tag">03 Fencing</div>
+  <div class="eye">Two systems · two purposes</div>
+  <h2 class="title">Boundaries that <em>grow.</em></h2>
+  <div class="body">
+    <p>Every boundary in the village is productive. Willow weave marks the internal plot edges — it grows, it is harvested, it is woven into furniture and baskets. Hedgerows line the perimeter and the orchard — they shelter, feed birds, and build soil.</p>
+    <p style="margin-top:10px;">Neither system requires maintenance beyond a yearly cut. Both improve with age.</p>
+  </div>
+</div>
+
+<div class="slide" style="padding:0;"><div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:2px;background:#0a160b;"><div style="flex:1;position:relative;overflow:hidden;"><img src="images/04_willow_fence.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"><div style="position:absolute;bottom:0;left:0;right:0;padding:5px 12px 10px;font-size:0.6rem;color:rgba(244,239,228,0.8);background:linear-gradient(to top,rgba(8,16,10,0.7),transparent);line-height:1.4;">Living willow fence · internal plot boundaries</div></div><div style="flex:1;position:relative;overflow:hidden;"><img src="images/05_willow_diamond.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"><div style="position:absolute;bottom:0;left:0;right:0;padding:5px 12px 10px;font-size:0.6rem;color:rgba(244,239,228,0.8);background:linear-gradient(to top,rgba(8,16,10,0.7),transparent);line-height:1.4;">Woven willow · diamond pattern</div></div></div></div>
+
+
+<div class="slide" style="padding:0;"><div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:2px;background:#0a160b;"><div style="flex:1;position:relative;overflow:hidden;"><img src="images/06_hedge_winter.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"><div style="position:absolute;bottom:0;left:0;right:0;padding:5px 12px 10px;font-size:0.6rem;color:rgba(244,239,228,0.8);background:linear-gradient(to top,rgba(8,16,10,0.7),transparent);line-height:1.4;">Laid hedge in winter · perimeter system</div></div><div style="flex:1;position:relative;overflow:hidden;"><img src="images/07_hedge_road.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"><div style="position:absolute;bottom:0;left:0;right:0;padding:5px 12px 10px;font-size:0.6rem;color:rgba(244,239,228,0.8);background:linear-gradient(to top,rgba(8,16,10,0.7),transparent);line-height:1.4;">Traditional hedge-laying · site edge</div></div></div></div>
+
+
+<div class="slide slide-dark">
+  <div class="sec-tag">04 Household Garden</div>
+  <div class="eye">Each household · 3/4 kanal growing area</div>
+  <h2 class="title">An intensive,<br><em>productive garden.</em></h2>
+  <div class="body">
+    <p>Every home comes with a productive growing plot — enough to supply 60–80% of a household's vegetables through the growing season. Permanent beds for perennials, polytunnel for winter growing, an annual plot for staple crops, and a composting system.</p>
+  </div>
+  <div class="eco"><div class="eco-cell">
+      <div class="eco-label">Yield potential</div>
+      <div class="eco-val">60–80<span class="eco-unit"> %</span></div>
+      <div class="eco-note">of household vegetables</div>
+    </div><div class="eco-cell">
+      <div class="eco-label">Season</div>
+      <div class="eco-val">Apr–Oct<span class="eco-unit"> </span></div>
+      <div class="eco-note">growing season</div>
+    </div><div class="eco-cell">
+      <div class="eco-label">Area per plot</div>
+      <div class="eco-val">~900<span class="eco-unit"> m²</span></div>
+      <div class="eco-note">3/4 kanal per household</div>
+    </div></div>
+</div>
+
+<div class="slide" style="padding:0;"><div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:2px;background:#0a160b;"><div style="flex:1;position:relative;overflow:hidden;"><img src="images/08_garden_terrace.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"><div style="position:absolute;bottom:0;left:0;right:0;padding:5px 12px 10px;font-size:0.6rem;color:rgba(244,239,228,0.8);background:linear-gradient(to top,rgba(8,16,10,0.7),transparent);line-height:1.4;">Terraced kitchen garden beds</div></div><div style="flex:1;position:relative;overflow:hidden;"><img src="images/09_garden_curved.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"><div style="position:absolute;bottom:0;left:0;right:0;padding:5px 12px 10px;font-size:0.6rem;color:rgba(244,239,228,0.8);background:linear-gradient(to top,rgba(8,16,10,0.7),transparent);line-height:1.4;">Curved planting beds with mixed crops</div></div></div></div>
+<div class="slide" style="padding:0;"><div class="full-img" style="position:absolute;inset:0;"><img src="images/10_garden_person.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center;"><div class="img-caption" style="bottom:60px;">Harvesting from the kitchen garden</div></div></div>
+
+<div class="slide slide-dark">
+  <div class="sec-tag">05 Nursery</div>
+  <div class="eye">Propagation · seed saving · native species</div>
+  <h2 class="title">The nursery is<br><em>the village library.</em></h2>
+  <div class="body">
+    <p>The on-site nursery propagates trees and plants for the village, supplies hotel landscaping, and sells surplus to local buyers. Seeds are saved from Kashmir-native varieties each season, building a living seed bank.</p>
+    <ul style="margin-top:10px;padding-left:18px;line-height:1.9;opacity:0.8;font-size:0.92rem;">
+      <li>Native Kashmir varieties — walnut, apple, pear, cherry</li>
+      <li>Medicinal herbs — kuth, saffron, sea buckthorn</li>
+      <li>Annual vegetable plug production</li>
+      <li>External sales to hotels and households</li>
+    </ul>
+  </div>
+  <div class="eco"><div class="eco-cell">
+      <div class="eco-label">Annual revenue</div>
+      <div class="eco-val">3–10<span class="eco-unit"> L/yr</span></div>
+      <div class="eco-note">conservative estimate</div>
+    </div></div>
+</div>
+
+<div class="slide"><div class="full-img"><img src="images/11_nursery_greenhouse.jpg" alt=""><div class="img-caption">Propagation greenhouse — seedling production</div></div></div>
+
+<div class="slide slide-dark">
+  <div class="sec-tag">06 Medicinal Herbs</div>
+  <div class="eye">Kashmir native · Himalayan · dual-use</div>
+  <h2 class="title">Plants that<br><em>pay twice.</em></h2>
+  <div class="herb-grid">
+    <div class="herb-cat">
+      <div class="herb-cat-title">Culinary perennials</div>
+      <div class="herb-items">Rosemary · Thyme · Sage · Oregano · Mint · Chives · Lovage · Sorrel</div>
+    </div>
+    <div class="herb-cat">
+      <div class="herb-cat-title">Kashmir / Himalayan native</div>
+      <div class="herb-items">Saffron · Kuth (Saussurea) · Sea buckthorn · Barberry · Gentian · Ashwagandha · Tulsi · Valerian</div>
+    </div>
+    <div class="herb-cat">
+      <div class="herb-cat-title">Medicinal perennials</div>
+      <div class="herb-items">Echinacea · St. John's Wort · Calendula · Yarrow · Feverfew · Lemon balm · Skullcap · Elecampane</div>
+    </div>
+    <div class="herb-cat">
+      <div class="herb-cat-title">Dual-use · food + medicine</div>
+      <div class="herb-items">Elderflower · Hawthorn · Rose hip · Nettle · Dandelion · Plantain · Raspberry leaf · Fennel</div>
+    </div>
+  </div>
+</div>
+
+<div class="slide slide-dark">
+  <div class="sec-tag">07 Poultry</div>
+  <div class="eye">Free-range · integrated with the orchard</div>
+  <h2 class="title">Chickens in<br><em>the orchard.</em></h2>
+  <div class="body">
+    <p>A moveable poultry ark system rotates through the orchard, controlling pests and fertilising the ground. Laying hens provide eggs for the hotel kitchen and residents. Duck eggs for seasonal specialty supply.</p>
+  </div>
+  <div class="eco"><div class="eco-cell">
+      <div class="eco-label">Flock size</div>
+      <div class="eco-val">80–120<span class="eco-unit"> hens</span></div>
+      <div class="eco-note">rotational system</div>
+    </div><div class="eco-cell">
+      <div class="eco-label">Eggs / year</div>
+      <div class="eco-val">~25,000<span class="eco-unit"> eggs</span></div>
+      <div class="eco-note">hotel + residents</div>
+    </div></div>
+</div>
+
+<div class="slide">
+  <div class="full-img" style="background:#0e1a0f;">
+    <img src="images/12_chickens.jpg" alt="" style="object-fit:contain;">
+    <div class="img-caption">Chickens in the vineyard rows — rotational foraging</div>
+  </div>
+</div>
+
+<div class="slide"><div class="full-img"><img src="images/13_vermicompost.jpg" alt=""><div class="img-caption">Vermicompost beds — dairy and kitchen waste to soil</div></div></div>
+
+<div class="slide slide-dark">
+  <div class="sec-tag">08 Apiary</div>
+  <div class="eye">Native Apis cerana · meadow + orchard forage</div>
+  <h2 class="title">The apiary.<br><em>One compound system.</em></h2>
+  <div class="body">
+    <p>Ten hives of native <em>Apis cerana</em> — Kashmir's indigenous honeybee — positioned between the orchard and the wildflower meadow. The colony pollinates the orchard, the kitchen gardens, and the hotel gardens. Honey, beeswax, and propolis are sold through the hotel shop.</p>
+  </div>
+  <div class="eco"><div class="eco-cell">
+      <div class="eco-label">Honey yield</div>
+      <div class="eco-val">200–400<span class="eco-unit"> kg/yr</span></div>
+      <div class="eco-note">10 hives</div>
+    </div><div class="eco-cell">
+      <div class="eco-label">Revenue</div>
+      <div class="eco-val">3–6<span class="eco-unit"> L/yr</span></div>
+      <div class="eco-note">honey, wax, propolis</div>
+    </div></div>
+</div>
+
+<div class="slide"><div class="full-img"><img src="images/14_paris_hives.jpg" alt=""><div class="img-caption">Traditional beehives — urban apiary, Paris</div></div></div>
+
+<div class="slide"><div class="full-img"><img src="images/15_wildflower.jpg" alt=""><div class="img-caption">Wildflower meadow — primary foraging ground for the colony</div></div></div>
+
+<div class="slide slide-dark">
+  <div class="sec-tag">09 Housing</div>
+  <div class="eye">Rammed earth · lime plaster · timber · local stone</div>
+  <h2 class="title">Built from<br><em>the ground up.</em></h2>
+  <div class="body">
+    <p>Every home is built from materials sourced within 80km. Rammed earth walls — compacted in layers with a wooden formwork, no fired brick, no cement except in the foundation. Timber from managed Kashmiri forests. Lime plaster inside and out.</p>
+    <div style="margin-top:14px;border-top:1px solid rgba(255,255,255,0.1);padding-top:12px;">
+      <table style="width:100%;font-size:0.82rem;line-height:1.8;opacity:0.85;">
+        <tr><td style="color:var(--gold);padding-right:14px;">Walls</td><td>Rammed earth, 40–50cm / Taq / Dhajji Dewari</td></tr>
+        <tr><td style="color:var(--gold);">Roof</td><td>Pitched timber frame with corrugated metal or slate</td></tr>
+        <tr><td style="color:var(--gold);">Floors</td><td>Local stone flags / brick / compressed earth</td></tr>
+        <tr><td style="color:var(--gold);">Finish</td><td>Lime plaster with natural pigment, clay plaster</td></tr>
+        <tr><td style="color:var(--gold);">Insulation</td><td>Sheep wool batt / cattail panel (Zyen Materials)</td></tr>
+        <tr><td style="color:var(--gold);">Windows</td><td>Double-glazed timber, south-facing primary</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="slide" style="padding:0;"><div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:2px;background:#0a160b;"><div style="flex:1;position:relative;overflow:hidden;"><img src="images/16_rammed_wall.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"><div style="position:absolute;bottom:0;left:0;right:0;padding:5px 12px 10px;font-size:0.6rem;color:rgba(244,239,228,0.8);background:linear-gradient(to top,rgba(8,16,10,0.7),transparent);line-height:1.4;">Rammed earth wall detail — CLT timber ceiling</div></div><div style="flex:1;position:relative;overflow:hidden;"><img src="images/17_dong_anh_exterior.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"><div style="position:absolute;bottom:0;left:0;right:0;padding:5px 12px 10px;font-size:0.6rem;color:rgba(244,239,228,0.8);background:linear-gradient(to top,rgba(8,16,10,0.7),transparent);line-height:1.4;">Dong Anh House — Vo Trong Nghia Architects, Hanoi 2018. Rammed earth, two storeys, gabled roofs, fruit trees on rooftop.</div></div></div></div>
+<div class="slide" style="padding:0;"><div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:2px;background:#0a160b;"><div style="flex:1;position:relative;overflow:hidden;"><img src="images/18_dong_anh_stair.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"><div style="position:absolute;bottom:0;left:0;right:0;padding:5px 12px 10px;font-size:0.6rem;color:rgba(244,239,228,0.8);background:linear-gradient(to top,rgba(8,16,10,0.7),transparent);line-height:1.4;">Dong Anh House interior — layered earth wall tones, timber stair</div></div><div style="flex:1;position:relative;overflow:hidden;"><img src="images/19_dong_anh_bedroom.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"><div style="position:absolute;bottom:0;left:0;right:0;padding:5px 12px 10px;font-size:0.6rem;color:rgba(244,239,228,0.8);background:linear-gradient(to top,rgba(8,16,10,0.7),transparent);line-height:1.4;">Dong Anh House bedroom — rammed earth walls, garden view</div></div></div></div>
+<div class="slide" style="padding:0;"><div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:2px;background:#0a160b;"><div style="flex:1;position:relative;overflow:hidden;"><img src="images/20_dong_anh_fins.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"><div style="position:absolute;bottom:0;left:0;right:0;padding:5px 12px 10px;font-size:0.6rem;color:rgba(244,239,228,0.8);background:linear-gradient(to top,rgba(8,16,10,0.7),transparent);line-height:1.4;">Dong Anh House — light between earth wall fins</div></div><div style="flex:1;position:relative;overflow:hidden;"><img src="images/21_tuckey_exterior.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"><div style="position:absolute;bottom:0;left:0;right:0;padding:5px 12px 10px;font-size:0.6rem;color:rgba(244,239,228,0.8);background:linear-gradient(to top,rgba(8,16,10,0.7),transparent);line-height:1.4;">Rammed Earth House, Wiltshire — Tuckey Design Studio 2026. By Martin Rauch (Lehm Ton Erde, Austria).</div></div></div></div>
+<div class="slide" style="padding:0;"><div class="full-img" style="position:absolute;inset:0;"><img src="images/22_tuckey_interior.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center;"><div class="img-caption" style="bottom:60px;">Tuckey — kitchen interior. Rammed earth wall, timber beams, brick floor, open to landscape.</div></div></div>
+
+<div class="slide slide-light">
+  <div class="sec-tag">Housing · References</div>
+  <h2 class="title">Built examples.<br><em>The right material. The right scale.</em></h2>
+  <div class="ref-list">
+    <div class="ref-item">
+      <div class="ref-name">Dong Anh House</div>
+      <div class="ref-loc">Vo Trong Nghia Architects · Hanoi, Vietnam · 2018</div>
+      <div class="ref-note">Rammed earth load-bearing walls, two storeys, gabled roofs. Fruit trees from rooftop planters. 35cm earth walls — no concrete structural columns.</div>
+      <a href="https://www.dezeen.com/2018/03/04/vo-trong-nghia-architects-dong-anh-house-rammed-earth-hanoi-vietnam/" class="ref-link">dezeen.com ↗</a>
+    </div>
+    <div class="ref-item">
+      <div class="ref-name">Rammed Earth House, Wiltshire</div>
+      <div class="ref-loc">Tuckey Design Studio · 2026 · Photography: Jim Stephenson</div>
+      <div class="ref-note">Rammed earth by Martin Rauch (Lehm Ton Erde). Pitched slate roof, exposed timber beams, brick floor. Traditional farmstead form in modern earth construction.</div>
+      <a href="https://www.dezeen.com/2026/04/01/rammed-earth-house-video-tuckey-design-studio/" class="ref-link">dezeen.com ↗</a>
+    </div>
+  </div>
+</div>
+
+<div class="slide slide-dark">
+  <div class="sec-tag">10 Craft Economy</div>
+  <div class="eye">Kashmiri craft integrated into the built fabric</div>
+  <h2 class="title">For here.<br><em>Made here.</em></h2>
+  <div class="body">
+    <p>The interior of every home is finished in craft. Clay plaster with natural pigment. Stone counters cut in the workshop. Timber furniture made on site — joinery-based, repairable by the same hands that made it.</p>
+    <p style="margin-top:10px;">The craft workshop operates as a shared facility — residents commission pieces, the hotel buys product, and surplus is sold through a dedicated shop.</p>
+  </div>
+  <div class="eco"><div class="eco-cell">
+      <div class="eco-label">Textiles</div>
+      <div class="eco-val">6–18<span class="eco-unit"> L/yr</span></div>
+      <div class="eco-note">carpet, namda, pashmina</div>
+    </div><div class="eco-cell">
+      <div class="eco-label">Workshop</div>
+      <div class="eco-val">8–20<span class="eco-unit"> L/yr</span></div>
+      <div class="eco-note">furniture, stone, joinery</div>
+    </div></div>
+</div>
+
+<div class="slide slide-dark">
+  <div class="sec-tag">11 Hotel</div>
+  <div class="eye">Hotel + hospitality zone · 7.5% of site · 3 kanals</div>
+  <h2 class="title">40 rooms.<br><em>3 floors. Vertical by design.</em></h2>
+  <div class="body">
+    <p>By going 3 floors, the hotel occupies only ~1 kanal of built footprint — leaving 2 kanals as outdoor grounds. Guests share the orchard, the natural pool, and the kitchen gardens with residents. The village is the product.</p>
+    <p style="margin-top:10px;">Rammed earth construction. Pitched timber roof. Solar water heating. Composting toilets. Kitchen supplied by the village farm.</p>
+  </div>
+  <div class="eco"><div class="eco-cell">
+      <div class="eco-label">Rooms</div>
+      <div class="eco-val">40<span class="eco-unit"> rooms</span></div>
+      <div class="eco-note">3 floors</div>
+    </div><div class="eco-cell">
+      <div class="eco-label">ADR target</div>
+      <div class="eco-val">10–15k<span class="eco-unit"> ₹/night</span></div>
+      <div class="eco-note">eco-village premium</div>
+    </div><div class="eco-cell">
+      <div class="eco-label">Revenue</div>
+      <div class="eco-val">11–14<span class="eco-unit"> Cr/yr</span></div>
+      <div class="eco-note">realistic occupancy</div>
+    </div><div class="eco-cell">
+      <div class="eco-label">GOP margin</div>
+      <div class="eco-val">35–40<span class="eco-unit"> %</span></div>
+      <div class="eco-note">operating profit</div>
+    </div></div>
+</div>
+
+<div class="slide" style="padding:0;"><div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:2px;background:#0a160b;"><div style="flex:1;position:relative;overflow:hidden;"><img src="images/23_hotel_dusk.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"><div style="position:absolute;bottom:0;left:0;right:0;padding:5px 12px 10px;font-size:0.6rem;color:rgba(244,239,228,0.8);background:linear-gradient(to top,rgba(8,16,10,0.7),transparent);line-height:1.4;">MDO Floating Cloud Township Villa — dusk. Zhejiang, China 2022. Photo: Zhi Xia</div></div><div style="flex:1;position:relative;overflow:hidden;"><img src="images/24_hotel_day.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"><div style="position:absolute;bottom:0;left:0;right:0;padding:5px 12px 10px;font-size:0.6rem;color:rgba(244,239,228,0.8);background:linear-gradient(to top,rgba(8,16,10,0.7),transparent);line-height:1.4;">MDO Floating Cloud Township Villa — day exterior. Photo: Zhi Xia</div></div></div></div>
+
+<div class="slide" style="padding:0;"><div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:2px;background:#0a160b;"><div style="flex:1;position:relative;overflow:hidden;"><img src="images/25_hotel_room1.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"><div style="position:absolute;bottom:0;left:0;right:0;padding:5px 12px 10px;font-size:0.6rem;color:rgba(244,239,228,0.8);background:linear-gradient(to top,rgba(8,16,10,0.7),transparent);line-height:1.4;">MDO — hotel room. Rammed earth walls, pitched timber roof, warm morning light. Photo: Zhao A</div></div><div style="flex:1;position:relative;overflow:hidden;"><img src="images/26_hotel_room2.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"><div style="position:absolute;bottom:0;left:0;right:0;padding:5px 12px 10px;font-size:0.6rem;color:rgba(244,239,228,0.8);background:linear-gradient(to top,rgba(8,16,10,0.7),transparent);line-height:1.4;">MDO — hotel room. Clerestory windows, bamboo forest view. Photo: Xun Zheng</div></div></div></div>
+
+
+
+<div class="slide slide-dark">
+  <div class="sec-tag">12 Economy</div>
+  <div class="eye">Revenue at maturity · Year 7+</div>
+  <h2 class="title">₹20–30 Cr<br><em>at full operation.</em></h2>
+  <div class="eco"><div class="eco-cell">
+      <div class="eco-label">Hotel</div>
+      <div class="eco-val">11–14<span class="eco-unit"> Cr/yr</span></div>
+      <div class="eco-note">40 rooms at target occupancy</div>
+    </div><div class="eco-cell">
+      <div class="eco-label">Dairy + vermicompost</div>
+      <div class="eco-val">13–25<span class="eco-unit"> L/yr</span></div>
+      
+    </div><div class="eco-cell">
+      <div class="eco-label">Nursery</div>
+      <div class="eco-val">3–10<span class="eco-unit"> L/yr</span></div>
+      
+    </div><div class="eco-cell">
+      <div class="eco-label">Orchard</div>
+      <div class="eco-val">2–6<span class="eco-unit"> L/yr</span></div>
+      
+    </div><div class="eco-cell">
+      <div class="eco-label">Apiary + herbs</div>
+      <div class="eco-val">3–6<span class="eco-unit"> L/yr</span></div>
+      
+    </div><div class="eco-cell">
+      <div class="eco-label">Craft workshop</div>
+      <div class="eco-val">8–20<span class="eco-unit"> L/yr</span></div>
+      
+    </div></div>
+  <div class="body" style="margin-top:16px;">
+    <p>Each household generates Rs 40,000–2,00,000 per year from its share of the collective economy — through the hotel, through craft, through surplus produce. The land pays for itself. The community earns from it.</p>
+  </div>
+</div>
+
+<div class="slide slide-dark">
+  <div class="sec-tag">13 Market Context</div>
+  <div class="eye">Kashmir eco-tourism · the numbers are already there</div>
+  <h2 class="title">The market is<br><em>not speculative.</em></h2>
+  <div class="big-nums">
+    <div class="big-num-row"><div class="big-n">2.1 Cr</div><div class="big-d">Tourist arrivals in Kashmir · 2023</div></div>
+    <div class="big-num-row"><div class="big-n">₹12,000+</div><div class="big-d">Average nightly rate at premium Srinagar properties</div></div>
+    <div class="big-num-row"><div class="big-n">6×</div><div class="big-d">Growth in eco and nature tourism in India · 2016–2024</div></div>
+    <div class="big-num-row"><div class="big-n">Sub-1%</div><div class="big-d">Supply of certified sustainable accommodation in J&K</div></div>
+  </div>
+  <div class="body" style="margin-top:16px;"><p>Zyen Village enters a market with strong demand, negligible supply, and a price-point that makes the project viable at modest occupancy (45–55%).</p></div>
+</div>
+
+<div class="slide slide-dark">
+  <div class="sec-tag">14 Next Steps</div>
+  <h2 class="title">Three phases.<br><em>One village.</em></h2>
+  <div class="phase-list">
+    <div class="phase-item">
+      <div class="phase-num">Phase 1</div>
+      <div class="phase-title">Year 1 — Infrastructure</div>
+      <div class="phase-body">Water infrastructure, swales and earthworks. Community orchard planted. Nursery established. Zyen office and R&D facility operational. Documentation from Day 1.</div>
+    </div>
+    <div class="phase-item">
+      <div class="phase-num">Phase 2</div>
+      <div class="phase-title">Years 2–4 — Construction</div>
+      <div class="phase-body">First household plots built and occupied. Hotel construction begins. Craft workshop opens. Kitchen gardens in production. First hotel guests.</div>
+    </div>
+    <div class="phase-item">
+      <div class="phase-num">Phase 3</div>
+      <div class="phase-title">Years 5–10 — Full operation</div>
+      <div class="phase-body">All 23 households occupied. Hotel at target occupancy. Full economy operational — craft, dairy, nursery, hotel. External replication possible from Year 8.</div>
+    </div>
+  </div>
+  <div class="team-block">
+    <div class="team-title">Expert team required</div>
+    <div class="team-items">Vernacular architect · Permaculture designer · Hydrologist · Structural engineer · Horticultural consultant</div>
+  </div>
+</div>
+
+</div>
+<nav id="nav">
+  <button class="nav-btn" id="prevBtn" onclick="nav(-1)" disabled>←</button>
+  <span id="ctr">1 / 33</span>
+  <button class="nav-btn" id="nextBtn" onclick="nav(1)">→</button>
+</nav>
+<script>
+const slides = document.querySelectorAll('.slide');
+const N = slides.length;
+let cur = 0;
+const pb = document.getElementById('progress-bar');
+
+function go(n) {
+  slides[cur].classList.remove('active');
+  cur = Math.max(0, Math.min(n, N-1));
+  slides[cur].classList.add('active');
+  document.getElementById('ctr').textContent = (cur+1) + ' / ' + N;
+  document.getElementById('prevBtn').disabled = cur === 0;
+  document.getElementById('nextBtn').disabled = cur === N-1;
+  pb.style.width = ((cur+1)/N*100) + '%';
+}
+function nav(d) { go(cur+d); }
+
+document.addEventListener('keydown', e => {
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' ') nav(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') nav(-1);
+});
+
+let tx=0, ty=0;
+document.addEventListener('touchstart', e=>{ tx=e.touches[0].clientX; ty=e.touches[0].clientY; }, {passive:true});
+document.addEventListener('touchend', e=>{
+  const dx=e.changedTouches[0].clientX-tx;
+  const dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>40) nav(dx<0?1:-1);
+}, {passive:true});
+
+go(0);
+</script>
+</body>
+</html>
